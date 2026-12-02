@@ -1,0 +1,25 @@
+# CMake build directories
+build/
+cmake-build-*/
+
+# Compiled files
+*.o
+*.a
+*.so
+*.out
+
+# Executable
+embedded-device-monitor
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# Python environments
+.venv/
+venv/
+__pycache__/
