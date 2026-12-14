@@ -7,6 +7,7 @@
 
 #include "cpu_monitor.h"
 #include "memory_monitor.h"
+#include "temperature_monitor.h"
 #include "uptime_format.h"
 
 int main()
@@ -120,11 +121,31 @@ int main()
 
         std::cout << "Memory Usage: "
                   << memory_snapshot.usage_percent
-                  << "%\n";
+                  << "%\n\n";
     }
     else
     {
-        std::cout << "Memory Monitoring: Unavailable\n";
+        std::cout << "Memory Monitoring: Unavailable\n\n";
+    }
+
+    // 4. Temperature Monitoring
+    TemperatureSnapshot temperature_snapshot;
+
+    std::cout << "TEMPERATURE MONITORING\n";
+    std::cout << "----------------------\n";
+
+    if (read_temperature(temperature_snapshot))
+    {
+        std::cout << std::fixed
+                  << std::setprecision(1);
+
+        std::cout << "System Temperature: "
+                  << temperature_snapshot.temperature_celsius
+                  << " °C\n";
+    }
+    else
+    {
+        std::cout << "Temperature Monitoring: Unavailable\n";
     }
 
     return 0;

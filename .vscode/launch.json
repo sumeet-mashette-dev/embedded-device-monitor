@@ -1,4 +1,3 @@
-
 {
     "version": "0.2.0",
     "configurations": [
@@ -33,6 +32,19 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/gtest/memory_monitor_tests",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb"
+        },
+        {
+            "name": "Debug Temperature Tests",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/gtest/temperature_monitor_tests",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.16)
 
 project(EmbeddedDeviceMonitor LANGUAGES C CXX)
@@ -30,6 +31,16 @@ target_include_directories(memory_monitor
         include
 )
 
+# Temperature monitoring library
+add_library(temperature_monitor
+    source/temperature_monitor.cpp
+)
+
+target_include_directories(temperature_monitor
+    PUBLIC
+        include
+)
+
 # Main application
 add_executable(embedded-device-monitor
     source/main.cpp
@@ -45,6 +56,7 @@ target_link_libraries(embedded-device-monitor
     PRIVATE
         cpu_monitor
         memory_monitor
+        temperature_monitor
 )
 
 # Unit testing
@@ -53,6 +65,7 @@ include(CTest)
 if(BUILD_TESTING)
     find_package(GTest REQUIRED)
 
+    # Uptime tests
     add_executable(uptime_format_tests
         tests/test_uptime_format.cpp
         source/uptime_format.c
@@ -68,6 +81,7 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    # CPU tests
     add_executable(cpu_monitor_tests
         tests/test_cpu_monitor.cpp
     )
@@ -78,6 +92,7 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    # Memory tests
     add_executable(memory_monitor_tests
         tests/test_memory_monitor.cpp
     )
@@ -88,8 +103,22 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    # Temperature tests
+    add_executable(temperature_monitor_tests
+        tests/test_temperature_monitor.cpp
+    )
+
+    target_link_libraries(temperature_monitor_tests
+        PRIVATE
+            temperature_monitor
+            GTest::gtest_main
+    )
+
+    # GoogleTest discovery
     include(GoogleTest)
+
     gtest_discover_tests(uptime_format_tests)
     gtest_discover_tests(cpu_monitor_tests)
     gtest_discover_tests(memory_monitor_tests)
+    gtest_discover_tests(temperature_monitor_tests)
 endif()

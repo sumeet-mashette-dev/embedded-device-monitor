@@ -1,14 +1,12 @@
-
 {
     "gtest-adapter.debugConfig": [
         "Debug Uptime Tests",
         "Debug CPU Tests",
-        "Debug Memory Tests"
+        "Debug Memory Tests",
+        "Debug Temperature Tests"
     ],
     "gtest-adapter.supportLocation": true,
-
     "C_Cpp.default.compileCommands": "${workspaceFolder}/build/gtest/compile_commands.json",
-
     "editor.tokenColorCustomizations": {
         "textMateRules": [
             {
