@@ -12,7 +12,10 @@ cmake-build-*/
 embedded-device-monitor
 
 # IDE settings
-.vscode/
+.vscode/*
+!.vscode/
+!.vscode/settings.json
+!.vscode/launch.json
 .idea/
 
 # Temporary files
