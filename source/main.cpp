@@ -1,16 +1,20 @@
+
 #include <chrono>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <thread>
 
 #include "cpu_monitor.h"
+#include "memory_monitor.h"
 #include "uptime_format.h"
 
 int main()
 {
     std::cout << "Embedded Device Monitoring Platform\n";
+    std::cout << "=====================================\n\n";
 
-    // Read and display system uptime.
+    // 1. System Uptime Monitoring
     std::ifstream uptime_file("/proc/uptime");
 
     if (!uptime_file.is_open())
@@ -37,37 +41,90 @@ int main()
         return 1;
     }
 
-    std::cout << "System Uptime: " << uptime_text << '\n';
+    std::cout << "SYSTEM UPTIME\n";
+    std::cout << "-------------\n";
+    std::cout << "System Uptime: " << uptime_text << "\n\n";
 
-    // Take two CPU readings to calculate utilization.
+    // 2. CPU Monitoring
     CpuSnapshot first_snapshot;
     CpuSnapshot second_snapshot;
 
     if (!read_cpu_snapshot(first_snapshot))
     {
         std::cout << "CPU Monitoring: Unavailable\n";
-        return 0;
-    }
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-
-    if (!read_cpu_snapshot(second_snapshot))
-    {
-        std::cout << "CPU Monitoring: Unavailable\n";
-        return 0;
-    }
-
-    double cpu_usage = 0.0;
-
-    if (calculate_cpu_usage(first_snapshot, second_snapshot, cpu_usage))
-    {
-        std::cout << "CPU Usage: " << cpu_usage << "%\n";
-        std::cout << "Logical CPUs: "
-                  << second_snapshot.logical_cpu_count << '\n';
     }
     else
     {
-        std::cout << "CPU Usage: Unavailable\n";
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(500)
+        );
+
+        if (!read_cpu_snapshot(second_snapshot))
+        {
+            std::cout << "CPU Monitoring: Unavailable\n";
+        }
+        else
+        {
+            double cpu_usage = 0.0;
+
+            if (calculate_cpu_usage(
+                    first_snapshot,
+                    second_snapshot,
+                    cpu_usage))
+            {
+                std::cout << "CPU MONITORING\n";
+                std::cout << "--------------\n";
+
+                std::cout << std::fixed
+                          << std::setprecision(1);
+
+                std::cout << "CPU Usage: "
+                          << cpu_usage << "%\n";
+
+                std::cout << "Logical CPUs: "
+                          << second_snapshot.logical_cpu_count
+                          << "\n\n";
+            }
+            else
+            {
+                std::cout << "CPU Usage: Unavailable\n\n";
+            }
+        }
+    }
+
+    // 3. Memory Monitoring
+    MemorySnapshot memory_snapshot;
+
+    if (read_memory_snapshot(memory_snapshot))
+    {
+        constexpr double KB_TO_GIB =
+            1024.0 * 1024.0;
+
+        std::cout << "MEMORY MONITORING\n";
+        std::cout << "-----------------\n";
+
+        std::cout << std::fixed
+                  << std::setprecision(2);
+
+        std::cout << "Total Memory: "
+                  << memory_snapshot.total_kb / KB_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Used Memory: "
+                  << memory_snapshot.used_kb / KB_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Available Memory: "
+                  << memory_snapshot.available_kb / KB_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Memory Usage: "
+                  << memory_snapshot.usage_percent
+                  << "%\n";
+    }
+    else
+    {
+        std::cout << "Memory Monitoring: Unavailable\n";
     }
 
     return 0;

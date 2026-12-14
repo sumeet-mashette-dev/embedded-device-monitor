@@ -2,7 +2,8 @@
 {
     "gtest-adapter.debugConfig": [
         "Debug Uptime Tests",
-        "Debug CPU Tests"
+        "Debug CPU Tests",
+        "Debug Memory Tests"
     ],
     "gtest-adapter.supportLocation": true,
 

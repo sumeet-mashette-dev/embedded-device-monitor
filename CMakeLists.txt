@@ -20,6 +20,16 @@ target_include_directories(cpu_monitor
         include
 )
 
+# Memory monitoring library
+add_library(memory_monitor
+    source/memory_monitor.cpp
+)
+
+target_include_directories(memory_monitor
+    PUBLIC
+        include
+)
+
 # Main application
 add_executable(embedded-device-monitor
     source/main.cpp
@@ -34,6 +44,7 @@ target_include_directories(embedded-device-monitor
 target_link_libraries(embedded-device-monitor
     PRIVATE
         cpu_monitor
+        memory_monitor
 )
 
 # Unit testing
@@ -67,7 +78,18 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    add_executable(memory_monitor_tests
+        tests/test_memory_monitor.cpp
+    )
+
+    target_link_libraries(memory_monitor_tests
+        PRIVATE
+            memory_monitor
+            GTest::gtest_main
+    )
+
     include(GoogleTest)
     gtest_discover_tests(uptime_format_tests)
     gtest_discover_tests(cpu_monitor_tests)
+    gtest_discover_tests(memory_monitor_tests)
 endif()
