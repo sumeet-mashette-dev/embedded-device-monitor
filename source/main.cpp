@@ -7,6 +7,7 @@
 
 #include "battery_monitor.h"
 #include "cpu_monitor.h"
+#include "disk_monitor.h"
 #include "memory_monitor.h"
 #include "temperature_monitor.h"
 #include "uptime_format.h"
@@ -207,6 +208,59 @@ int main()
     else
     {
         std::cout << "Battery Monitoring: Unavailable\n\n";
+    }
+
+    // 6. Disk and Filesystem Monitoring
+    DiskSnapshot disk_snapshot;
+
+    constexpr double BYTES_TO_GIB =
+        1024.0 * 1024.0 * 1024.0;
+
+    std::cout << "DISK AND FILESYSTEM MONITORING\n";
+    std::cout << "------------------------------\n";
+
+    if (read_disk_snapshot("/", disk_snapshot))
+    {
+        std::cout << std::fixed
+                  << std::setprecision(2);
+
+        std::cout << "Filesystem Path: /\n";
+
+        std::cout << "Total Disk Space: "
+                  << disk_snapshot.total_bytes / BYTES_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Used Disk Space: "
+                  << disk_snapshot.used_bytes / BYTES_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Available Disk Space: "
+                  << disk_snapshot.available_bytes / BYTES_TO_GIB
+                  << " GiB\n";
+
+        std::cout << "Disk Usage: "
+                  << disk_snapshot.usage_percent
+                  << "%\n";
+
+        std::cout << "Total Inodes: "
+                  << disk_snapshot.total_inodes
+                  << "\n";
+
+        std::cout << "Used Inodes: "
+                  << disk_snapshot.used_inodes
+                  << "\n";
+
+        std::cout << "Available Inodes: "
+                  << disk_snapshot.available_inodes
+                  << "\n";
+
+        std::cout << "Inode Usage: "
+                  << disk_snapshot.inode_usage_percent
+                  << "%\n\n";
+    }
+    else
+    {
+        std::cout << "Disk Monitoring: Unavailable\n\n";
     }
 
     return 0;

@@ -51,6 +51,16 @@ target_include_directories(battery_monitor
         include
 )
 
+# Disk monitoring library
+add_library(disk_monitor
+    source/disk_monitor.cpp
+)
+
+target_include_directories(disk_monitor
+    PUBLIC
+        include
+)
+
 # Main application
 add_executable(embedded-device-monitor
     source/main.cpp
@@ -68,6 +78,7 @@ target_link_libraries(embedded-device-monitor
         memory_monitor
         temperature_monitor
         battery_monitor
+        disk_monitor
 )
 
 # Unit testing
@@ -136,6 +147,17 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    # Disk tests
+    add_executable(disk_monitor_tests
+        tests/test_disk_monitor.cpp
+    )
+
+    target_link_libraries(disk_monitor_tests
+        PRIVATE
+            disk_monitor
+            GTest::gtest_main
+    )
+
     # GoogleTest discovery
     include(GoogleTest)
 
@@ -144,4 +166,5 @@ if(BUILD_TESTING)
     gtest_discover_tests(memory_monitor_tests)
     gtest_discover_tests(temperature_monitor_tests)
     gtest_discover_tests(battery_monitor_tests)
+    gtest_discover_tests(disk_monitor_tests)
 endif()

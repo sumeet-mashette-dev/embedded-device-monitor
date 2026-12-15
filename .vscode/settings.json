@@ -5,7 +5,8 @@
         "Debug CPU Tests",
         "Debug Memory Tests",
         "Debug Temperature Tests",
-        "Debug Battery Tests"
+        "Debug Battery Tests",
+        "Debug Disk Tests"
     ],
     "gtest-adapter.supportLocation": true,
     "C_Cpp.default.compileCommands": "${workspaceFolder}/build/gtest/compile_commands.json",
