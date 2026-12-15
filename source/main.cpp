@@ -5,6 +5,7 @@
 #include <iostream>
 #include <thread>
 
+#include "battery_monitor.h"
 #include "cpu_monitor.h"
 #include "memory_monitor.h"
 #include "temperature_monitor.h"
@@ -52,7 +53,7 @@ int main()
 
     if (!read_cpu_snapshot(first_snapshot))
     {
-        std::cout << "CPU Monitoring: Unavailable\n";
+        std::cout << "CPU Monitoring: Unavailable\n\n";
     }
     else
     {
@@ -62,7 +63,7 @@ int main()
 
         if (!read_cpu_snapshot(second_snapshot))
         {
-            std::cout << "CPU Monitoring: Unavailable\n";
+            std::cout << "CPU Monitoring: Unavailable\n\n";
         }
         else
         {
@@ -141,11 +142,71 @@ int main()
 
         std::cout << "System Temperature: "
                   << temperature_snapshot.temperature_celsius
-                  << " °C\n";
+                  << " °C\n\n";
     }
     else
     {
-        std::cout << "Temperature Monitoring: Unavailable\n";
+        std::cout << "Temperature Monitoring: Unavailable\n\n";
+    }
+
+    // 5. Battery Monitoring
+    BatterySnapshot battery_snapshot;
+
+    std::cout << "BATTERY MONITORING\n";
+    std::cout << "------------------\n";
+
+    if (read_battery_snapshot(battery_snapshot))
+    {
+        constexpr double UWH_TO_WH = 1000000.0;
+        constexpr double UW_TO_W = 1000000.0;
+
+        std::cout << std::fixed
+                  << std::setprecision(1);
+
+        std::cout << "Battery Charge: "
+                  << battery_snapshot.capacity_percent
+                  << "%\n";
+
+        std::cout << "Battery Status: "
+                  << battery_snapshot.status
+                  << "\n";
+
+        std::cout << "Current Energy: "
+                  << battery_snapshot.energy_now_uwh / UWH_TO_WH
+                  << " Wh\n";
+
+        std::cout << "Full Charge Capacity: "
+                  << battery_snapshot.energy_full_uwh / UWH_TO_WH
+                  << " Wh\n";
+
+        std::cout << "Design Capacity: "
+                  << battery_snapshot.energy_full_design_uwh / UWH_TO_WH
+                  << " Wh\n";
+
+        std::cout << "Reported Battery Health: "
+                  << battery_snapshot.health_percent
+                  << "%\n";
+
+        std::cout << "Power Consumption: "
+                  << battery_snapshot.power_now_uw / UW_TO_W
+                  << " W\n";
+
+        std::cout << "Cycle Count: ";
+
+        if (battery_snapshot.cycle_count >= 0)
+        {
+            std::cout << battery_snapshot.cycle_count << "\n";
+        }
+        else
+        {
+            std::cout << "Unavailable\n";
+        }
+
+        std::cout << "\n";
+    }
+    else
+    {
+        std::cout << "Battery Monitoring: Unavailable\n\n";
     }
 
     return 0;
